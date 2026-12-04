@@ -163,6 +163,8 @@
   <img src="https://img.shields.io/badge/WebSockets-010101?style=flat&logo=socketdotio&logoColor=white" alt="WebSockets"/>
   <img src="https://img.shields.io/badge/JWT_(RS256)-000000?style=flat&logo=jsonwebtokens&logoColor=white" alt="JWT"/>
   <img src="https://img.shields.io/badge/Netflix_Eureka-E50914?style=flat&logo=netflix&logoColor=white" alt="Eureka"/>
+  <img src="https://img.shields.io/badge/Debezium_(CDC)-91D443?style=flat" alt="Debezium"/>
+  <img src="https://img.shields.io/badge/Testcontainers-291A3F?style=flat" alt="Testcontainers"/>
   <img src="https://img.shields.io/badge/Stripe-635BFF?style=flat&logo=stripe&logoColor=white" alt="Stripe"/>
 </p>
 
@@ -240,11 +242,14 @@ Reads claim documents with OCR, masks PII (IDs, cards, addresses and names) befo
 **[SplitPay: Real-Time Expense Splitting](https://github.com/ABHI-742/splitpay)** · Node.js, TypeScript, PostgreSQL, Redis, Socket.IO, BullMQ, Stripe  
 Group expense tracker with four split methods, ledger-derived balances, and a min-cash-flow algorithm that settles a group in at most n−1 payments. Live updates over Socket.IO and Redis pub/sub, Stripe Checkout with signed, idempotent webhooks and order-independent partial refunds, recurring bills on BullMQ with backoff retries and a dead-letter queue, and settlements serialised with Postgres advisory locks so a debt is never paid twice. 38 tests against real Postgres and Redis; a k6 load test held 200 req/s with 0 errors and p95 under 25 ms on one laptop.
 
-**[Visitor Management System](https://github.com/ABHI-742/visitormanagement)** · Spring Boot, Spring Security, MySQL, Redis, Flyway, Docker  
-REST backend for gated communities: gatekeepers register visits, residents approve them, and the gate records entry and exit. Each role is limited to its own endpoints, and residents can act only on their own flat's visits. Unanswered visits expire on a scheduled job that ShedLock runs on only one instance at a time, Flyway owns the schema, health checks cover MySQL and Redis, and Prometheus metrics, a Grafana dashboard and per-request IDs make it observable. The whole stack starts with Docker Compose; 14 tests run in GitHub Actions.
+**[Notification Hub: Event-Driven Alerts with CDC](https://github.com/ABHI-742/notification-hub)** · Spring Boot, Kafka, Debezium, WebSocket (STOMP), PostgreSQL, Testcontainers, Docker  
+One notification service for the two apps below. They write events to a transactional outbox, and Debezium streams them from the MySQL binlog into Kafka, so an event exists only if its change committed. Events are checked against versioned JSON Schema contracts, then routed to live WebSocket alerts (fanned out across instances through Kafka, authenticated with short-lived RS256 tokens) or to email with the flight's PDF itinerary attached. Idempotent per event and per recipient, with retry topics, a dead-letter table and admin replay. 23 tests against real Kafka and Postgres; the full 11-container pipeline was run end to end with Docker Compose.
 
-**[Flight Reservation System](https://github.com/ABHI-742/flighbooker)** · Spring Boot, Spring Security, MySQL, Flyway, Prometheus, Grafana, Docker  
-Flight search and booking app with an admin-only check-in API. A seat is taken with one conditional database update, so 10 simultaneous bookings for 3 seats give exactly 3; a one-time booking token stops a double click from booking twice, and a transactional outbox with backoff retries means no booking's PDF itinerary email is silently lost. Prometheus metrics, a Grafana dashboard and request IDs; a k6 load test booked 1,718 seats with 0 errors and no overselling. 22 tests in GitHub Actions.
+**[Visitor Management System](https://github.com/ABHI-742/visitormanagement)** · Spring Boot, Spring Security, MySQL, Redis, Flyway, Debezium, Docker  
+REST backend for gated communities: gatekeepers register visits, residents approve them, and the gate records entry and exit. Each role is limited to its own endpoints, and residents can act only on their own flat's visits. Every visit change writes an outbox event that Notification Hub turns into live alerts, with short-lived RS256 tokens for the WebSocket. Unanswered visits expire on a scheduled job that ShedLock runs on only one instance at a time, Flyway owns the schema, and Prometheus metrics, a Grafana dashboard and per-request IDs make it observable. 21 tests run in GitHub Actions.
+
+**[Flight Reservation System](https://github.com/ABHI-742/flighbooker)** · Spring Boot, Spring Security, MySQL, Flyway, Debezium, Prometheus, Grafana, Docker  
+Flight search and booking app with an admin-only check-in API. A seat is taken with one conditional database update, so 10 simultaneous bookings for 3 seats give exactly 3, and a one-time booking token stops a double click from booking twice. Bookings write outbox events in the same transaction; the itinerary email moved from an in-app polling worker to Notification Hub, which fetches the PDF from a token-protected endpoint. Prometheus metrics, a Grafana dashboard and request IDs; a k6 load test booked 1,718 seats with 0 errors and no overselling. 24 tests in GitHub Actions.
 
 **[Huffman Text File Compressor](https://github.com/ABHI-742/Text-File-Compressor)**  
 Java Huffman coding with a priority-queue-built prefix tree and round-trip decoding, cutting a Project Gutenberg book's size by 38.75% versus fixed 7-bit encoding.
