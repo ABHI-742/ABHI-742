@@ -240,11 +240,11 @@ Reads claim documents with OCR, masks PII before any model call, extracts struct
 **[SplitPay: Real-Time Expense Splitting](https://github.com/ABHI-742/splitpay)** · Node.js, TypeScript, PostgreSQL, Redis, Socket.IO, BullMQ, Stripe  
 Group expense tracker with four split methods, ledger-derived balances, and a min-cash-flow algorithm that settles a group in at most n−1 payments. Live updates over Socket.IO and Redis pub/sub, Stripe Checkout with signed, idempotent webhooks, and recurring bills on BullMQ with backoff retries and a dead-letter queue, settlements serialised with Postgres advisory locks so a debt is never paid twice, covered by 35 tests against real Postgres and Redis.
 
-**[Visitor Management System](https://github.com/ABHI-742/visitormanagement)**  
-Spring Boot REST backend for residential visitor tracking with Admin, Gatekeeper, and Resident roles, Spring Security with Redis-backed sessions, paginated visit history, scheduled expiry of stale visits, and OpenAPI docs.
+**[Visitor Management System](https://github.com/ABHI-742/visitormanagement)** · Spring Boot, Spring Security, MySQL, Redis  
+REST backend for gated communities: gatekeepers register visits, residents approve them, and the gate records entry and exit. Each role is limited to its own endpoints, and residents can act only on their own flat's visits. Unanswered visits expire on a schedule, photo uploads are checked by content rather than file name, and 9 tests run in GitHub Actions.
 
-**[Flight Reservation System](https://github.com/ABHI-742/flighbooker)**  
-Spring Boot + Spring Security app for flight search, user registration, and booking on MySQL, which generates PDF itineraries with iText and emails them to passengers.
+**[Flight Reservation System](https://github.com/ABHI-742/flighbooker)** · Spring Boot, Spring Security, MySQL, Thymeleaf, iText  
+Flight search and booking app that emails passengers a PDF itinerary, with a check-in REST API limited to admins. Browser forms use CSRF-protected sessions, the API uses HTTP Basic, roles can't be set from the sign-up form, and a booking still succeeds when the email fails. 10 tests run in GitHub Actions.
 
 **[Huffman Text File Compressor](https://github.com/ABHI-742/Text-File-Compressor)**  
 Java Huffman coding with a priority-queue-built prefix tree and round-trip decoding, cutting a Project Gutenberg book's size by 38.75% versus fixed 7-bit encoding.
